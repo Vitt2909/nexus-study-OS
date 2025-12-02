@@ -1,0 +1,100 @@
+﻿import { Task, TaskOrigin, Week } from '../types/studyTypes';
+import { buildWeeksFromTasks } from '../utils/scheduleBuilder';
+
+const baseTasks: Task[] = [
+  // Semana 1
+  {
+    id: 'w1-d1-t1',
+    weekNumber: 1,
+    dayOfWeek: 'Segunda',
+    startTime: '09:00',
+    endTime: '11:00',
+    origin: 'DNC',
+    title: 'DNC - Produto: Fundamentos',
+    description: 'Introducao a Product Management e prototipos',
+  },
+  {
+    id: 'w1-d1-t2',
+    weekNumber: 1,
+    dayOfWeek: 'Segunda',
+    startTime: '11:00',
+    endTime: '12:00',
+    origin: 'SEBRAE',
+    title: 'SEBRAE - Empreender na pratica',
+    description: 'Planejamento financeiro enxuto',
+  },
+  {
+    id: 'w1-d1-t3',
+    weekNumber: 1,
+    dayOfWeek: 'Segunda',
+    startTime: '15:00',
+    endTime: '16:00',
+    origin: 'EVG',
+    title: 'EVG - Soft Skills Dia 1',
+    description: 'Mindset de lideranca e feedbacks',
+  },
+  {
+    id: 'w1-d2-t1',
+    weekNumber: 1,
+    dayOfWeek: 'Terca',
+    startTime: '09:00',
+    endTime: '11:00',
+    origin: 'DNC',
+    title: 'DNC - Dados: SQL basico',
+    description: 'Introducao a selects e joins simples',
+  },
+  {
+    id: 'w1-d2-t2',
+    weekNumber: 1,
+    dayOfWeek: 'Terca',
+    startTime: '11:00',
+    endTime: '12:00',
+    origin: 'SEBRAE',
+    title: 'SEBRAE - Modelos de negocio',
+    description: 'Canvas e proposta de valor',
+  },
+  {
+    id: 'w1-d2-t3',
+    weekNumber: 1,
+    dayOfWeek: 'Terca',
+    startTime: '15:00',
+    endTime: '16:00',
+    origin: 'EVG',
+    title: 'EVG - Soft Skills Dia 2',
+    description: 'Comunicacao clara e storytelling',
+  },
+  // Semana 2
+  {
+    id: 'w2-d1-t1',
+    weekNumber: 2,
+    dayOfWeek: 'Segunda',
+    startTime: '09:00',
+    endTime: '11:00',
+    origin: 'DNC',
+    title: 'DNC - Produto: Discovery',
+    description: 'Problemas x solucoes e entrevistas',
+  },
+  {
+    id: 'w2-d1-t2',
+    weekNumber: 2,
+    dayOfWeek: 'Segunda',
+    startTime: '11:00',
+    endTime: '12:00',
+    origin: 'SEBRAE',
+    title: 'SEBRAE - Vendas iniciais',
+    description: 'Pitch e jornada do cliente',
+  },
+  {
+    id: 'w2-d1-t3',
+    weekNumber: 2,
+    dayOfWeek: 'Segunda',
+    startTime: '15:00',
+    endTime: '16:00',
+    origin: 'EVG',
+    title: 'EVG - Lideranca',
+    description: 'Motivacao de times',
+  },
+];
+
+export const defaultWeeks: Week[] = buildWeeksFromTasks(baseTasks, 8, '2025-02-03');
+
