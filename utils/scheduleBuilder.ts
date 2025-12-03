@@ -1,9 +1,9 @@
-﻿import { Task, Week } from '../types/studyTypes';
-import { buildDaysWithDates } from './dateHelpers';
+﻿import { Week } from "../types/studyTypes";
+import { buildDaysWithDates } from "./dateHelpers";
 
-const weekdays = ['Segunda', 'Terca', 'Quarta', 'Quinta', 'Sexta'];
+const weekdays = ["Segunda", "Terca", "Quarta", "Quinta", "Sexta"];
 
-export function buildWeeksFromTasks(tasks: Task[], totalWeeks: number, startDate: string): Week[] {
+export function buildWeeksFromTasks(tasks: any[], totalWeeks: number, startDate: string): Week[] {
   const weeks: Week[] = [];
   const start = new Date(startDate);
 
@@ -32,4 +32,3 @@ function addDays(base: Date, days: number) {
   d.setDate(d.getDate() + days);
   return d;
 }
-

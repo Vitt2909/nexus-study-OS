@@ -12,7 +12,7 @@ import {
   XpInfo,
   StreakInfo,
 } from "../types/studyTypes";
-import { buildWeeksFromTasks } from "../utils/scheduleBuilder";
+import { parseTxtToWeeks } from "../utils/txtParser";
 
 const XP_BY_ORIGIN: Record<string, number> = {
   DNC: 30,
@@ -78,7 +78,7 @@ export function StudyProvider({ children }: Props) {
 
   const updateStreak = useCallback(
     (taskId: string, adding: boolean) => {
-      if (!adding) return; // streak only grows when adding completions
+      if (!adding) return;
       const date = findTaskDate(taskId);
       if (!date) return;
       setStreakInfo((prev) => {
@@ -110,7 +110,6 @@ export function StudyProvider({ children }: Props) {
         isCompleted ? prev.filter((id) => id !== taskId) : [...new Set([...prev, taskId])]
       );
 
-      // Update completion flag inside weeks for UI
       setWeeks((prevWeeks) =>
         prevWeeks.map((week) => ({
           ...week,
@@ -167,7 +166,6 @@ export function StudyProvider({ children }: Props) {
           remaining.forEach((d, index) => {
             if (tasksToMove[index]) d.tasks.push(tasksToMove[index]);
           });
-          // push leftovers to last day
           if (tasksToMove.length > remaining.length && remaining.length) {
             remaining[remaining.length - 1].tasks.push(
               ...tasksToMove.slice(remaining.length)
@@ -182,74 +180,7 @@ export function StudyProvider({ children }: Props) {
 
   const loadFromTxt = useCallback(
     (text: string) => {
-      const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      const tasks = [];
-      let currentWeek = 1;
-      let currentDay = "Segunda";
-
-      const dayAliases: Record<string, string> = {
-        "SEGUNDA-FEIRA": "Segunda",
-        "TERCA-FEIRA": "Terca",
-        "TERCA-FEIRA": "Terca",
-        "QUARTA-FEIRA": "Quarta",
-        "QUINTA-FEIRA": "Quinta",
-        "SEXTA-FEIRA": "Sexta",
-        SEGUNDA: "Segunda",
-        TERCA: "Terca",
-        TERCA: "Terca",
-        QUARTA: "Quarta",
-        QUINTA: "Quinta",
-        SEXTA: "Sexta",
-      };
-
-      lines.forEach((line, idx) => {
-        const semicolonParts = line.split(";").map((p) => p.trim());
-        if (semicolonParts.length >= 7) {
-          const [weekNumber, dayOfWeek, startTime, endTime, origin, title, description] = semicolonParts;
-          tasks.push({
-            id: `txt-${idx}`,
-            weekNumber: Number(weekNumber) || currentWeek,
-            dayOfWeek,
-            startTime,
-            endTime,
-            origin: origin as any,
-            title,
-            description,
-          });
-          return;
-        }
-
-        const weekMatch = line.match(/semana\s+(\d+)/i);
-        if (weekMatch) {
-          currentWeek = Number(weekMatch[1]) || currentWeek;
-          return;
-        }
-
-        const dayMatch = line.toUpperCase();
-        const foundDay = Object.keys(dayAliases).find((key) => dayMatch.includes(key));
-        if (foundDay) {
-          currentDay = dayAliases[foundDay];
-          return;
-        }
-
-        const taskMatch = line.match(/(\d{1,2}:\d{2})\s*[-]\\s*(\d{1,2}:\d{2}).*?(DNC|SEBRAE|EVG)/i);
-        if (taskMatch) {
-          const [, start, end, origin] = taskMatch;
-          const title = line.replace(taskMatch[0], "").trim() || `${origin} Bloco`;
-          tasks.push({
-            id: `txt-${idx}`,
-            weekNumber: currentWeek,
-            dayOfWeek: currentDay,
-            startTime: start,
-            endTime: end,
-            origin: origin.toUpperCase() as any,
-            title,
-            description: line,
-          });
-        }
-      });
-
-      const weeksFromTxt = buildWeeksFromTasks(tasks, 8, "2025-02-03");
+      const weeksFromTxt = parseTxtToWeeks(text, 8, "2025-02-03");
       setWeeks(weeksFromTxt);
       setCompletedList([]);
       setXpInfo({ totalXP: 0 });
@@ -306,4 +237,3 @@ function findTaskMeta(weeks: Week[], taskId: string) {
   }
   return undefined;
 }
-

@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useStudyState } from "../../hooks/useStudyState";
 import {
   calculateWeekProgress,
@@ -12,11 +12,22 @@ import {
 
 export default function ProgressDashboard() {
   const { weeks, activeWeek, xpInfo, streakInfo, energyLog, mode } = useStudyState();
+  const [showBurnout, setShowBurnout] = useState(false);
   const totals = useMemo(() => getTotals(weeks), [weeks]);
   const categories = useMemo(() => getCategoryTotals(weeks), [weeks]);
   const levelInfo = useMemo(() => computeLevel(xpInfo.totalXP), [xpInfo.totalXP]);
   const burnout = useMemo(() => computeBurnout(weeks, energyLog, mode), [weeks, energyLog, mode]);
   const weekProgress = activeWeek ? calculateWeekProgress(activeWeek) : 0;
+
+  const weekXpGain = useMemo(() => {
+    if (!activeWeek) return 0;
+    return activeWeek.days.flatMap((d) => d.tasks).filter((t) => t.completed).reduce((acc, t) => {
+      if (t.origin === "DNC") return acc + 30;
+      if (t.origin === "SEBRAE") return acc + 20;
+      if (t.origin === "EVG") return acc + 25;
+      return acc + 10;
+    }, 0);
+  }, [activeWeek]);
 
   return (
     <section className="progress-dashboard view-animate">
@@ -36,15 +47,28 @@ export default function ProgressDashboard() {
             <span>XP total: {xpInfo.totalXP}</span>
             <span>Progresso: {((levelInfo.xpCurrent / levelInfo.xpToNext) * 100).toFixed(0)}%</span>
           </div>
+          <div className="sparkline">
+            <span className="muted small">XP ganho esta semana: {weekXpGain}</span>
+            <div className="bar">
+              <span style={{ width: `${Math.min(100, weekXpGain / 10)}%` }} />
+            </div>
+          </div>
         </div>
 
         <div className="card">
           <p className="eyebrow">Streak & Burnout</p>
           <h3>Ofensiva: {streakInfo.streak} dias seguidos</h3>
           <div className="meta-row">
-            <span className={`badge burnout-${burnout.level}`}>Risco: {burnout.score}/10 ({burnout.level})</span>
+            <button className={`badge burnout-${burnout.level}`} onClick={() => setShowBurnout((v) => !v)}>
+              Risco: {burnout.score}/10 ({burnout.level})
+            </button>
             <span className="muted">Energia baixa recente aumenta risco</span>
           </div>
+          {showBurnout && (
+            <p className="muted small">
+              Regra: horas concluidas nos ultimos 7 dias + modo + energia. Sugerido: dormir, reduzir modo, priorizar SEBRAE leve.
+            </p>
+          )}
           <div className="meta-row">
             <span>Semana ativa: {activeWeek?.label ?? "-"}</span>
             <span>Progresso: {weekProgress}%</span>

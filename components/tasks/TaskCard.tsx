@@ -6,19 +6,23 @@ import { getDurationMinutes } from "../../utils/progressCalculations";
 type Props = {
   task: Task;
   onToggle: () => void;
+  appearDelay?: number;
 };
 
 const originColor: Record<Task["origin"], string> = {
-  DNC: "#2563EB",
-  SEBRAE: "#F97316",
-  EVG: "#22C55E",
+  DNC: "#2563eb",
+  SEBRAE: "#f97316",
+  EVG: "#22c55e",
 };
 
-export default function TaskCard({ task, onToggle }: Props) {
-  const duration = Math.max(1, Math.round(getDurationMinutes(task) / 60 * 10) / 10);
+export default function TaskCard({ task, onToggle, appearDelay = 0 }: Props) {
+  const duration = Math.max(1, Math.round((getDurationMinutes(task) / 60) * 10) / 10);
 
   return (
-    <article className={`task-card origin-${task.origin.toLowerCase()} ${task.completed ? "is-done" : ""}`}>
+    <article
+      className={`task-card origin-${task.origin.toLowerCase()} ${task.completed ? "is-done" : ""}`}
+      style={{ animationDelay: `${appearDelay}ms` }}
+    >
       <div className="task-card__header">
         <label className="task-checkbox">
           <input type="checkbox" checked={Boolean(task.completed)} onChange={onToggle} />

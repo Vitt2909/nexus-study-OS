@@ -3,12 +3,23 @@
 import { useMemo } from "react";
 import { useStudyState } from "../../hooks/useStudyState";
 import { calculateWeekProgress, getTotals } from "../../utils/progressCalculations";
+import { useState } from "react";
+
+type Filter = "all" | "lt50" | "gt80";
 
 export default function MonitorView() {
   const { weeks } = useStudyState();
+  const [filter, setFilter] = useState<Filter>("all");
   const totals = useMemo(() => getTotals(weeks), [weeks]);
 
   const completedWeeks = weeks.filter((week) => calculateWeekProgress(week) === 100).length;
+
+  const filteredWeeks = weeks.filter((week) => {
+    const pct = calculateWeekProgress(week);
+    if (filter === "lt50") return pct < 50;
+    if (filter === "gt80") return pct > 80;
+    return true;
+  });
 
   return (
     <section className="monitor-view view-animate">
@@ -17,6 +28,14 @@ export default function MonitorView() {
           <p className="eyebrow">Area do Monitor</p>
           <h2>Panorama das semanas</h2>
           <span className="muted">{totals.totalTasks} tarefas - {totals.completedTasks} concluidas</span>
+        </div>
+        <div className="header-block">
+          <label className="muted small">Filtro rapido</label>
+          <select value={filter} onChange={(e) => setFilter(e.target.value as Filter)}>
+            <option value="all">Todas</option>
+            <option value="lt50">Menos de 50%</option>
+            <option value="gt80">Mais de 80%</option>
+          </select>
         </div>
       </header>
 
@@ -39,7 +58,7 @@ export default function MonitorView() {
       </div>
 
       <div className="monitor-grid">
-        {weeks.map((week) => {
+        {filteredWeeks.map((week) => {
           const progress = calculateWeekProgress(week);
           const hoursPlanned = week.days.reduce(
             (acc, day) => acc + day.tasks.reduce((m, t) => m + (t.durationMinutes ?? 60), 0),
@@ -84,7 +103,7 @@ export default function MonitorView() {
           <span>Horas prev.</span>
           <span>Horas concl.</span>
         </div>
-        {weeks.map((week) => {
+        {filteredWeeks.map((week) => {
           const totalTasks = week.days.reduce((acc, day) => acc + day.tasks.length, 0);
           const completed = week.days.reduce((acc, day) => acc + day.tasks.filter((t) => t.completed).length, 0);
           const pct = totalTasks ? Math.round((completed / totalTasks) * 100) : 0;

@@ -12,6 +12,7 @@ export type Task = {
   origin: TaskOrigin;
   title: string;
   description?: string;
+  resourceUrl?: string;
   completed?: boolean;
   rescheduled?: boolean;
   durationMinutes?: number;

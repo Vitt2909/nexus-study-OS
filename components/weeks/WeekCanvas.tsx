@@ -1,6 +1,5 @@
 ﻿"use client";
 
-import { useMemo } from "react";
 import { Week } from "../../types/studyTypes";
 import { useStudyState } from "../../hooks/useStudyState";
 import DayColumn from "./DayColumn";
@@ -10,13 +9,13 @@ import { getWeekRange } from "../../utils/dateHelpers";
 
 export default function WeekCanvas({ week }: { week: Week }) {
   const { toggleTask, rescheduleDay, weeks } = useStudyState();
-  const range = useMemo(() => getWeekRange(week.days.map((d) => d.date)), [week.days]);
+  const range = getWeekRange(week.days.map((d) => d.date));
 
   return (
     <section className="week-canvas view-animate">
       <header className="week-canvas__header">
         <div>
-          <p className="eyebrow">Agenda semanal</p>
+          <p className="eyebrow">Agenda da semana</p>
           <h2>{week.focus}</h2>
           <span className="muted">{range}</span>
         </div>
